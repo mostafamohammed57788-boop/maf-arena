@@ -4978,7 +4978,7 @@ ART_GORILLA = ART_YETI;
       oppTeam: teamName(j), oppScore: Math.round(scores[j]||0)
     });
     if(list.length>3000) list=list.slice(-3000);
-    if(put(RKEY,list)) toast("Saved for "+p.student);
+    if(put(RKEY,list)){ toast("Saved for "+p.student); syncNow(); }
   }
   function toast(msg){
     var t=el("mafToast");
@@ -5161,7 +5161,7 @@ ART_GORILLA = ART_YETI;
       score: Math.round(score||0), oppTeam: "Solo", oppScore: 0
     });
     if(list.length>3000) list=list.slice(-3000);
-    if(put(RKEY,list)) toast("Saved for "+p.student);
+    if(put(RKEY,list)){ toast("Saved for "+p.student); syncNow(); }
   }
   /* the Millionaire frame posts its final score up to us */
   window.addEventListener("message", function(e){
@@ -5169,6 +5169,43 @@ ART_GORILLA = ART_YETI;
     if(!d || typeof d!=="object" || d.maf!=="millionaire") return;
     try{ recordSolo("Millionaire Challenge", d.score); }catch(err){}
   });
+
+  /* ---------------- shared results (Cloudflare Worker) ---------------- */
+  var ENDPOINT="https://maf-results.mostafamohammed57788.workers.dev/api/results";
+  var DASH="https://maf-results.mostafamohammed57788.workers.dev/dashboard";
+  function pendingRows(){
+    var list=readArr(RKEY), out=[];
+    for(var i=0;i<list.length;i++){ if(!list[i].synced) out.push(list[i]); }
+    return out;
+  }
+  function markSynced(id){
+    var list=readArr(RKEY);
+    for(var i=0;i<list.length;i++){ if(list[i].id===id){ list[i].synced=1; } }
+    put(RKEY,list);
+  }
+  var syncing=false;
+  function syncNow(){
+    if(syncing) return;
+    if(!ENDPOINT || ENDPOINT.indexOf("http")!==0) return;
+    if(navigator.onLine===false) return;
+    var rows=pendingRows();
+    if(!rows.length){ paintSync(); return; }
+    syncing=true;
+    var r=rows[0];
+    var body={id:r.id, ts:r.ts, when:r.when, game:r.game, student:r.student, team:r.team, score:r.score, oppTeam:r.oppTeam, oppScore:r.oppScore};
+    fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),keepalive:true})
+      .then(function(res){
+        syncing=false;
+        if(res && (res.ok || res.status===409)){ markSynced(r.id); paintSync(); syncNow(); }
+        else { paintSync(); }
+      })
+      .catch(function(){ syncing=false; paintSync(); });
+  }
+  function paintSync(){
+    var n=pendingRows().length;
+    var e=el("mafSyncState");
+    if(e) e.textContent = n ? (n+" waiting to send") : "All results sent";
+  }
 
   /* ---------------- unseen-question memory ---------------- */
   var SKEY2="maf.seen.v1";
@@ -5225,7 +5262,9 @@ ART_GORILLA = ART_YETI;
           '<button class="maf-x" id="mafClose">Close</button></div>'+
         '<div class="maf-body" id="mafBody"></div>'+
         '<div class="maf-foot"><button class="maf-btn" id="mafCsv">Export CSV</button>'+
-          '<button class="maf-btn danger" id="mafClear">Clear all</button></div>'+
+          '<button class="maf-btn gold" id="mafDash">Class dashboard</button>'+
+          '<span id="mafSyncState" style="align-self:center;font-size:11.5px;color:#9FB2C6"></span>'+
+          '<button class="maf-btn danger" id="mafClear" style="margin-left:auto">Clear all</button></div>'+
       '</div>';
     document.body.appendChild(tv);
     var gate=document.createElement("div");
@@ -5249,6 +5288,10 @@ ART_GORILLA = ART_YETI;
       put(RKEY,[]); render();
     });
     el("mafCsv").addEventListener("click", exportCsv);
+    el("mafDash").addEventListener("click", function(){
+      if(DASH && DASH.indexOf("http")===0) window.open(DASH, "_blank");
+      else toast("Dashboard is not set up yet");
+    });
   }
   function openGate(){
     buildTV();
@@ -5325,6 +5368,9 @@ ART_GORILLA = ART_YETI;
     setTimeout(function(){ hookFinish(); hookMonster(); hookSetup(); hookPull(); pill(); paintPill(); },500);
     /* intro first, then ask who is playing */
     playIntro(function(){ openEntry(); });
+    window.addEventListener("online", syncNow);
+    setTimeout(syncNow, 1200);
+    setInterval(syncNow, 60000);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
