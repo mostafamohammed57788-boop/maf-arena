@@ -3883,6 +3883,21 @@ renderMenu = function(){ _cRenderMenu(); currBar(); renderCurrBar(); };
 /* ---------------- start on the grade screen ---------------- */
 setCurr(CURR.key);
 
+/* question meta line: name the book and the group, never a unit number for revision,
+   never "page undefined" */
+var _qmeta = qmeta;
+qmeta = function(q){
+  var c = curCfg();
+  var parts = [curShort()];
+  var labelled = false, us = (c && c.units) || [];
+  for (var i = 0; i < us.length; i++) if (us[i].unit === q.unit && us[i].label) labelled = true;
+  parts.push(unitLabelFor(c, q.unit));
+  if (!labelled && q.lesson) parts.push("Lesson " + q.lesson);
+  if (q.page) parts.push("p. " + q.page);
+  return parts.join(" \u00b7 ");
+};
+
+
 /* the idle scoreboard line should name the book being taught */
 var _boardIdle = setBoardIdle;
 setBoardIdle = function(){
