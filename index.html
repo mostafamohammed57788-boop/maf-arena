@@ -3557,6 +3557,11 @@ var BANK_P5 = [
 {id:"b5u4l5q2",unit:4,lesson:5,skill:"Grammar",diff:"Medium",type:"mcq",q:"Tom visited the zoo two weeks ......................... .",o:["usually", "now", "yet", "ago"],a:3,exp:""},
 {id:"b5u4l5q3",unit:4,lesson:5,skill:"Grammar",diff:"Medium",type:"mcq",q:"While Alice was.........................., the baby cried.",o:["sing", "sang", "singing", "sung"],a:2,exp:""}
 ];
+var BANK_P4 = [
+];
+var UNITS_P4 = [
+];
+
 var UNITS_P5 = [
   {unit:0, title:"Big numbers"},
   {unit:1, title:"Travel in the city"},
@@ -3660,6 +3665,7 @@ var UNITS_P5MIN = [
 ];
 
 var CURRICULA = {
+  p4bee:    {key:"p4bee", kicker:"Primary 4", name:"Beehive 4 sheet", grade:"Primary 4", desc:"Starter and units, from the school sheet.", bank:BANK_P4, units:UNITS_P4, kind:"primary", starter:true, color:"#1B5E7A"},
   p5bee:    {key:"p5bee", kicker:"Primary 5", name:"Beehive 5 sheet", grade:"Primary 5", desc:"Starter and four units, from the school sheet.", bank:BANK_P5, units:UNITS_P5, kind:"primary", starter:true, color:"#1B5E7A"},
   p5min:    {key:"p5min", kicker:"Primary 5", name:"Ministry book", grade:"Primary 5", desc:"Six units from the Term 1 assessment book.", bank:BANK_P5MIN, units:UNITS_P5MIN, kind:"primary", color:"#7A4B12"},
   ministry: {key:"ministry", kicker:"Ministry", name:"Grade 6", grade:"Grade 6", desc:"Term 1, the six units we already use.", bank:BANK_MIN, units:UNITS_MIN, kind:"ministry", color:"#0B1F3A"},
@@ -3670,6 +3676,9 @@ var GRADES = [
   {key:"g6",  kicker:"Ministry", name:"Grade 6",   desc:"Term 1, the six units we already use.", books:["ministry"]},
   {key:"bh6", kicker:"Beehive", name:"Beehive 6",  desc:"Starter and four units, plus the four unit tests.", books:["beehive"]}
 ];
+/* Primary 4 shows up the moment its bank has questions */
+if (BANK_P4 && BANK_P4.length) GRADES.unshift({key:"p4", kicker:"Primary", name:"Primary 4", desc:"The Beehive 4 sheet.", books:["p4bee"]});
+
 var CURR = {key:"p5bee"};
 
 function curCfg(){ return CURRICULA[CURR.key] || CURRICULA.p5bee; }
