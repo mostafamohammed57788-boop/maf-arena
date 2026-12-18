@@ -3681,8 +3681,8 @@ var CURR = {key:"p5bee"};
 function curCfg(){ return CURRICULA[CURR.key] || CURRICULA.p5bee; }
 function curKey(){ return CURR.key; }
 function curIsBee(){ return curCfg().kind === "beehive"; }
-function curTitle(){ var c=curCfg(); return c.grade + " \u00b7 " + c.name; }
-function curShort(){ return curCfg().grade + " \u00b7 " + curCfg().name; }
+function curTitle(){ var c=curCfg(); return c.grade === c.name ? c.grade : c.grade + " \u00b7 " + c.name; }
+function curShort(){ var c=curCfg(); return c.grade === c.name ? c.grade : c.grade + " \u00b7 " + c.name; }
 function unitText(u){ return unitLabelFor(curCfg(), u); }
 function lessonText(u, l){
   if (!l) return "";
