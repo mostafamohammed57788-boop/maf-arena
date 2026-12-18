@@ -1,4 +1,4 @@
-var CACHE = 'maf-arena-v6';
+var CACHE = 'maf-arena-v8';
 var ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './intro.mp4'];
 
 self.addEventListener('install', function(e){
