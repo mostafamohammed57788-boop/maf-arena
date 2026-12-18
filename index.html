@@ -3676,9 +3676,9 @@ var GRADES = [
   {key:"g6",  kicker:"Ministry", name:"Grade 6",   desc:"Term 1, the six units we already use.", books:["ministry"]},
   {key:"bh6", kicker:"Beehive", name:"Beehive 6",  desc:"Starter and four units, plus the four unit tests.", books:["beehive"]}
 ];
-var CURR = {key:"prim5"};
+var CURR = {key:"p5bee"};
 
-function curCfg(){ return CURRICULA[CURR.key] || CURRICULA.prim5; }
+function curCfg(){ return CURRICULA[CURR.key] || CURRICULA.p5bee; }
 function curKey(){ return CURR.key; }
 function curIsBee(){ return curCfg().kind === "beehive"; }
 function curTitle(){ var c=curCfg(); return c.grade + " \u00b7 " + c.name; }
@@ -3690,7 +3690,7 @@ function lessonText(u, l){
   return "Lesson " + l;
 }
 function setCurr(k){
-  if (!CURRICULA[k]) k = "prim5";
+  if (!CURRICULA[k]) k = "p5bee";
   CURR.key = k;
   var cfg = curCfg();
   BANK = cfg.bank;
