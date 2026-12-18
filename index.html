@@ -3745,12 +3745,18 @@ function currScreen(){
   var crest = el("crestCurr"), src = el("crestMenu");
   if (crest && src) crest.src = src.src;
 
+  function currSub(t){ var q = document.querySelector("#scCurr .menu-head .sub"); if (q) q.textContent = t; }
   function showGrades(){
     el("currCards").style.display = ""; el("currBooks").style.display = "none"; el("currUnits").style.display = "none";
+    currSub("Which grade are we teaching today?");
+    var br = el("bdRound"), bs = el("bdSub");
+    if (br) br.textContent = "Classroom Arena";
+    if (bs) bs.textContent = "Pick a grade";
   }
   function showBooks(g){
     el("currCards").style.display = "none"; el("currUnits").style.display = "none"; el("currBooks").style.display = "block";
     el("currBookHead").textContent = g.name + " \u00b7 which book?";
+    currSub(g.name + " \u00b7 pick the book");
     var box = el("currBookChips"); box.innerHTML = "";
     for (var i = 0; i < g.books.length; i++){
       (function(key){
@@ -3766,6 +3772,7 @@ function currScreen(){
   function showUnits(c){
     el("currCards").style.display = "none"; el("currBooks").style.display = "none"; el("currUnits").style.display = "block";
     el("currUnitHead").textContent = c.grade + " \u00b7 " + c.name + " \u00b7 which unit?";
+    currSub(c.name + " \u00b7 pick the unit");
     var box = el("currUnitChips"); box.innerHTML = "";
     for (var i = 0; i < c.units.length; i++){
       (function(u){
@@ -3878,6 +3885,22 @@ renderMenu = function(){ _cRenderMenu(); currBar(); renderCurrBar(); };
 
 /* ---------------- start on the grade screen ---------------- */
 setCurr(CURR.key);
+
+/* the idle scoreboard line should name the book being taught */
+var _boardIdle = setBoardIdle;
+setBoardIdle = function(){
+  _boardIdle();
+  var bs = el("bdSub");
+  if (bs) bs.textContent = curShort() + " \u00b7 " + unitLabelFor(curCfg(), G.scope.unit) + (G.scope.lesson ? " \u00b7 Lesson " + G.scope.lesson : "");
+};
+
+/* readable headings on the dark stage */
+(function(){
+  var st = document.createElement("style");
+  st.textContent = ".currwrap h1{color:#fff !important}.currwrap .sub{color:#C9D6EA !important}" +
+    "#currBookHead,#currUnitHead{color:#EAF2FF !important}.currcards .ccard .cn{color:#0B1F3A}";
+  document.head.appendChild(st);
+})();
 currScreen();
 
 currBar();
